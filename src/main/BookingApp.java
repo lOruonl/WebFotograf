@@ -1,0 +1,260 @@
+package main;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Scanner;
+
+public class BookingApp {
+    static BookingService bookingService = new BookingService();
+    static Scanner input = new Scanner(System.in);
+    static boolean isActive = true;
+    // Запуск программы
+    public void run() {
+
+        while(isActive){
+            System.out.println("Добро пожаловать");
+
+            showMenu();
+
+            System.out.print("Выберите: ");
+
+            int choice = Integer.parseInt(input.nextLine().trim());
+
+            switch (choice) {
+                case 1 -> addRecord();
+                case 2 -> showRecord();
+                case 3 -> removeRecord();
+                case 4 -> findRecord();
+                case 5 -> exit();
+            }
+        }
+    }
+    // Меню
+    public static void showMenu(){
+        System.out.println("""
+                1. Добавить запись.
+                2. Показать записи.
+                3. Удаление записи.
+                4. Найти записи.
+                5. Выход.
+                """);
+    }
+    public static void contextMenu(Booking booking) {
+        System.out.println("""
+                Что хотите сделать
+                
+                1. Изменить запись.
+                2. Удалить запись.
+                """);
+        int choice = Integer.parseInt(input.nextLine().trim());
+        switch (choice) {
+            case 1 -> updateMenu(booking);
+            case 2 -> {
+                bookingService.removeBooking(booking);
+                System.out.println("Запись удалена.");
+            }
+        }
+    }
+    public static void updateMenu(Booking booking) {
+        boolean flag = true;
+        while (flag) {
+            System.out.println(""" 
+                    Выберите что хотите изменить
+                    
+                    1. Изменить Имя/Фамилию.
+                    2. Изменить номер телефона.
+                    3. Изменить дату.
+                    4. Выйти.
+                    """);
+            int choice = Integer.parseInt(input.nextLine().trim());
+            switch (choice) {
+                case 1 -> changeClientNameMenu(booking);
+                case 2 -> changeClientPhone(booking);
+                case 3 -> changeClientDate(booking);
+                case 4 -> flag = false;
+            }
+        }
+    }
+    public static void changeClientNameMenu(Booking booking) {
+        boolean flag = true;
+        while (flag) { System.out.println(""" 
+                    Выберите что хотите изменить
+                    
+                    1. Изменить Имя.
+                    2. Изменить Фамилию.
+                    3. Изменить Имя и Фамилию.
+                    4. Закончить изменения.
+                    """);
+            int choice = Integer.parseInt(input.nextLine().trim());
+            switch (choice) {
+                case 1 -> changeClientFirstName(booking);
+                case 2 -> changeClientLastName(booking);
+                case 3 -> changeClientName(booking);
+                case 4 -> flag = false;
+            }
+        }
+    }
+    // Добавление записи в список BookingService
+    public static void addRecord() {
+        System.out.print("Укажите Имя: ");
+        String firstName = input.nextLine().trim();
+        System.out.print("Укажите Фамилию: ");
+        String lastName = input.nextLine().trim();
+        System.out.print("Укажите номер телефона: ");
+        String phone = normalizeNumber(input.nextLine().trim());
+        boolean isSuccess = false;
+        do {
+            LocalDate date = readDate();
+            if (!date.isBefore(LocalDate.now())) {
+                if (bookingService.isDateAvailable(date)) {
+                    bookingService.addBooking(firstName, lastName, phone, date);
+                    System.out.println("Благодарим за запись.");
+                    isSuccess = true;
+                } else {
+                    System.out.println("Это время уже занято.");
+                }
+            } else {
+                System.out.println("Дата не может быть в прошлом");
+            }
+        }
+        while (!isSuccess);
+    }
+    // Показывает запись из списка в BookingService
+    public static List<Booking> showRecord(){
+        List<Booking> bookings = bookingService.getBookings();
+        int index = 1;
+        if(bookingService.hasBookings()) {
+            for (Booking booking : bookings) {
+                System.out.println(index + ". " + booking);
+                index++;
+            }
+        }
+        else {
+            System.out.println("Записей нету.");
+        }
+        return bookings;
+    }
+
+    // Удаление записи
+    public static void removeRecord() {
+        if (bookingService.hasBookings()) {
+           List<Booking> bookings = showRecord();
+            System.out.print("Укажите какую запись хотите удалить: ");
+            int index = Integer.parseInt(input.nextLine());
+            Booking delBooking = bookingService.getBooking(bookings, index - 1);
+            if (bookingService.removeBooking(delBooking)) {
+                System.out.println("Запись удачно удалена.");
+            } else {
+                System.out.println("Такой записи нет.");
+            }
+        }
+        else {
+            System.out.println("Записей нету.");
+        }
+    }
+    //Поиск записей
+    public static void findRecord() {
+        int index = 1;
+        if (bookingService.hasBookings()) {
+            System.out.print("Введите имя клиента: ");
+            String name = input.nextLine().trim();
+            List<Booking> foundBookings = bookingService.searchClient(name);
+                if (!foundBookings.isEmpty()){
+                    for(Booking booking : foundBookings) {
+                    System.out.println(index + ". " + booking);
+                    index++;
+                    }
+                    System.out.print("Выберите запись: ");
+                    int id = Integer.parseInt(input.nextLine().trim());
+                    Booking booking = bookingService.getBooking(foundBookings, id - 1);
+                    contextMenu(booking);
+                }
+                else {
+                System.out.println("Никого не найдено");
+                }
+        }
+        else{
+            System.out.println("Записей нету.");
+        }
+    }
+    // Проверка даты
+    public static LocalDate readDate(){
+        LocalDate date = null;
+        do {
+            System.out.print("Укажите дату [dd.MM.yyyy]: ");
+            try {
+                date = bookingService.parseDate(input.nextLine().trim());
+            } catch (DateTimeParseException e) {
+                System.out.println("Неверная дата или формат. Попробуйте ещё раз.");
+            }
+        }
+        while (date == null);
+        return date;
+    }
+    // Преобразует номер в польский стандарт
+    public static String normalizeNumber(String phone) {
+        if (phone == null) return "";
+        String digits = phone.replaceAll("\\D", "");
+        if (digits.length() == 11 && digits.startsWith("48")) {
+            digits = digits.substring(2); // Отрезаем "48"
+        }
+        else if (digits.length() == 13 && digits.startsWith("0048")) {
+            digits = digits.substring(4);
+        }
+        if (digits.length() == 9) {
+            return "+48" + digits;
+        }
+        return phone;
+    }
+
+    public static void changeClientFirstName(Booking booking) {
+        System.out.print("Укажите Имя: ");
+        String firstName = input.nextLine().trim();
+        bookingService.updateFirstName(booking, firstName);
+        System.out.println("Имя изменено.");
+    }
+    public static void changeClientLastName(Booking booking) {
+        System.out.print("Укажите Фамилию: ");
+        String lastName = input.nextLine().trim();
+        bookingService.updateLastName(booking, lastName);
+        System.out.println("Фамилия изменена.");
+    }
+    public static void changeClientName(Booking booking) {
+        System.out.print("Укажите Имя: ");
+        String firstName = input.nextLine().trim();
+        System.out.print("Укажите Фамилию: ");
+        String lastName = input.nextLine().trim();
+        bookingService.updateClientName(booking, firstName, lastName);
+        System.out.println("Имя и Фамилия изменены.");
+    }
+    public static void changeClientPhone(Booking booking) {
+        System.out.print("Укажите номер телефона: ");
+        String phone = normalizeNumber(input.nextLine().trim());
+        bookingService.updatePhone(booking, phone);
+        System.out.println("Номер телефона изменён.");
+    }
+    public static void changeClientDate(Booking booking) {
+        boolean isSuccess = false;
+        do {
+            LocalDate date = readDate();
+            if (!date.isBefore(LocalDate.now())) {
+                if (bookingService.isDateAvailable(date)) {
+                    bookingService.updateDate(booking, date);
+                    System.out.println("Дата изменена.");
+                    isSuccess = true;
+                } else {
+                    System.out.println("Это время уже занято.");
+                }
+            } else {
+                System.out.println("Дата не может быть в прошлом");
+            }
+        }
+        while (!isSuccess);
+    }
+    // Выход
+    public static void exit(){
+        System.out.println("Хорошего дня, до свидания.");
+        isActive = false;
+    }
+}
