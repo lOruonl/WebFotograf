@@ -19,7 +19,7 @@ public class BookingApp {
 
             System.out.print("Выберите: ");
 
-            int choice = Integer.parseInt(input.nextLine().trim());
+            int choice = readInteger();
 
             switch (choice) {
                 case 1 -> addRecord();
@@ -27,6 +27,7 @@ public class BookingApp {
                 case 3 -> removeRecord();
                 case 4 -> findRecord();
                 case 5 -> exit();
+                default -> System.out.println("Такого пункта нет.");
             }
         }
     }
@@ -47,13 +48,14 @@ public class BookingApp {
                 1. Изменить запись.
                 2. Удалить запись.
                 """);
-        int choice = Integer.parseInt(input.nextLine().trim());
+        int choice = readInteger();
         switch (choice) {
             case 1 -> updateMenu(booking);
             case 2 -> {
                 bookingService.removeBooking(booking);
                 System.out.println("Запись удалена.");
             }
+            default -> System.out.println("Такого пункта нет.");
         }
     }
     public static void updateMenu(Booking booking) {
@@ -67,12 +69,13 @@ public class BookingApp {
                     3. Изменить дату.
                     4. Выйти.
                     """);
-            int choice = Integer.parseInt(input.nextLine().trim());
+            int choice = readInteger();
             switch (choice) {
                 case 1 -> changeClientNameMenu(booking);
                 case 2 -> changeClientPhone(booking);
                 case 3 -> changeClientDate(booking);
                 case 4 -> flag = false;
+                default -> System.out.println("Такого пункта нет.");
             }
         }
     }
@@ -86,12 +89,13 @@ public class BookingApp {
                     3. Изменить Имя и Фамилию.
                     4. Закончить изменения.
                     """);
-            int choice = Integer.parseInt(input.nextLine().trim());
+            int choice = readInteger();
             switch (choice) {
                 case 1 -> changeClientFirstName(booking);
                 case 2 -> changeClientLastName(booking);
                 case 3 -> changeClientName(booking);
                 case 4 -> flag = false;
+                default -> System.out.println("Такого пункта нет.");
             }
         }
     }
@@ -121,7 +125,7 @@ public class BookingApp {
         while (!isSuccess);
     }
     // Показывает запись из списка в BookingService
-    public static List<Booking> showRecord(){
+    public static void showRecord(){
         List<Booking> bookings = bookingService.getBookings();
         int index = 1;
         if(bookingService.hasBookings()) {
@@ -133,16 +137,15 @@ public class BookingApp {
         else {
             System.out.println("Записей нету.");
         }
-        return bookings;
     }
 
     // Удаление записи
     public static void removeRecord() {
         if (bookingService.hasBookings()) {
-           List<Booking> bookings = showRecord();
+           List<Booking> bookings = bookingService.getBookings();
             System.out.print("Укажите какую запись хотите удалить: ");
-            int index = Integer.parseInt(input.nextLine());
-            Booking delBooking = bookingService.getBooking(bookings, index - 1);
+            int index = readIndex(bookings.size());
+            Booking delBooking = bookings.get(index - 1);
             if (bookingService.removeBooking(delBooking)) {
                 System.out.println("Запись удачно удалена.");
             } else {
@@ -155,19 +158,19 @@ public class BookingApp {
     }
     //Поиск записей
     public static void findRecord() {
-        int index = 1;
+        int indexList = 1;
         if (bookingService.hasBookings()) {
             System.out.print("Введите имя клиента: ");
             String name = input.nextLine().trim();
             List<Booking> foundBookings = bookingService.searchClient(name);
                 if (!foundBookings.isEmpty()){
                     for(Booking booking : foundBookings) {
-                    System.out.println(index + ". " + booking);
-                    index++;
+                    System.out.println(indexList + ". " + booking);
+                    indexList++;
                     }
                     System.out.print("Выберите запись: ");
-                    int id = Integer.parseInt(input.nextLine().trim());
-                    Booking booking = bookingService.getBooking(foundBookings, id - 1);
+                    int index = readIndex(foundBookings.size());
+                    Booking booking = foundBookings.get(index - 1);
                     contextMenu(booking);
                 }
                 else {
@@ -191,6 +194,26 @@ public class BookingApp {
         }
         while (date == null);
         return date;
+    }
+    public static int readInteger(){
+        while (true) {
+            try {
+                return Integer.parseInt(input.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.print("Введите число: ");
+            }
+        }
+    }
+    public static int readIndex(int size){
+       int index;
+        do{
+            index = readInteger();
+            if(index < 1 || index > size){
+                System.out.print("Такой записи нет. Повторите попытку: ");
+            }
+        }
+        while (index < 1 || index > size);
+        return index;
     }
     // Преобразует номер в польский стандарт
     public static String normalizeNumber(String phone) {
@@ -239,8 +262,7 @@ public class BookingApp {
         do {
             LocalDate date = readDate();
             if (!date.isBefore(LocalDate.now())) {
-                if (bookingService.isDateAvailable(date)) {
-                    bookingService.updateDate(booking, date);
+                if (bookingService.updateDate(booking, date)) {
                     System.out.println("Дата изменена.");
                     isSuccess = true;
                 } else {

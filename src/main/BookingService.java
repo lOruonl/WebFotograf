@@ -2,7 +2,9 @@ package main;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class BookingService {
@@ -11,16 +13,13 @@ public class BookingService {
 
     // Берёт список записей
     public List<Booking> getBookings() {
-        return bookings;
+        return Collections.unmodifiableList(bookings);
     }
     // Добавляет в список запись
     public void addBooking(String firstName, String lastName, String phone, LocalDate date) {
-        bookings.add(new Booking(firstName, lastName, phone, date, nextId++));
+        bookings.add(new Booking(new Client(firstName, lastName, phone), date, nextId++));
     }
-    // Возращает запись по индексу
-    public Booking getBooking(List <Booking> list, int index) {
-        return list.get(index);
-    }
+
     // Удаление записи из списка
     public boolean removeBooking(Booking booking) {
         return bookings.remove(booking);
@@ -28,11 +27,11 @@ public class BookingService {
     //Проводит поиск и добавляет в список найденных
     public List<Booking> searchClient (String searchText) {
         List<Booking> foundBookings = new ArrayList<>();
-        String[] searches = searchText.trim().split("//s+");
+        String[] searches = searchText.trim().split("\\s+");
         for (Booking booking : bookings) {
             boolean matches = true;
             for (String search : searches) {
-                if (!booking.getClientName().toLowerCase().contains(search.toLowerCase())) {
+                if (!booking.getClient().getClientName().toLowerCase().contains(search.toLowerCase())) {
                     matches = false;
                     break;
                 }
@@ -41,11 +40,11 @@ public class BookingService {
                     foundBookings.add(booking);
                 }
             }
-        return foundBookings;
+        return Collections.unmodifiableList(foundBookings);
     }
     //Преобразует строку в Дату
     public LocalDate parseDate(String date) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
         return LocalDate.parse(date, formatter);
     }
     //Проверяет свободна ли Дата
@@ -57,20 +56,26 @@ public class BookingService {
             return true;
     }
     public void updateClientName(Booking booking, String firstName, String lastName) {
-        booking.setFirstName(firstName);
-        booking.setLastName(lastName);
+        booking.getClient().setFirstName(firstName);
+        booking.getClient().setLastName(lastName);
     }
     public void updateFirstName(Booking booking, String firstName) {
-        booking.setFirstName(firstName);
+        booking.getClient().setFirstName(firstName);
     }
     public void updateLastName(Booking booking, String lastName) {
-        booking.setLastName(lastName);
+        booking.getClient().setLastName(lastName);
     }
     public void updatePhone(Booking booking, String phoneNumber) {
-        booking.setPhone(phoneNumber);
+        booking.getClient().setPhone(phoneNumber);
     }
-    public void updateDate(Booking booking, LocalDate date) {
+    public boolean updateDate(Booking booking, LocalDate date) {
+        for(Booking other : bookings) {
+            if(other != booking && other.getDate().equals(date)) {
+                return false;
+            }
+        }
         booking.setDate(date);
+        return true;
     }
 
     //Проверяет не пустой ли список

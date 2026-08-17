@@ -5,62 +5,32 @@ import java.time.format.DateTimeFormatter;
 
 public class Booking {
 
-    private String firstName;
-    private String lastName;
-    private String phone;
+    private final Client client;
     private LocalDate date;
-    private int id;
+    private final int id;
 
-    public Booking(String firstName, String lastName, String phone, LocalDate date, int id) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.phone = phone;
+    public Booking(Client client, LocalDate date, int id) {
+        this.client = client;
         this.date = date;
         this.id = id;
     }
-
-    public String getFirstName() {
-        return firstName;
+    public Client getClient() {
+        return client;
     }
-
-    public String getLastName() {
-        return lastName;
-    }
-    public String getClientName() {
-        return firstName + " " + lastName;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
     public LocalDate getDate() {
         return date;
     }
-    public int getId() {
-        return id;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
     public void setDate(LocalDate date) {
         this.date = date;
+    }
+
+    public int getId() {
+        return id;
     }
 
     @Override
     public String toString() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-        return "Имя клиента: " + firstName + " " + lastName
-                + ", Номер телефона: " + phone + ", Дата: " + date.format(formatter);
+        return client + " " + ", Дата: " + date.format(formatter);
     }
 }
