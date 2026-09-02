@@ -1,4 +1,4 @@
-package main;
+package com.example;
 
 public class Client {
     private String firstName;

@@ -1,4 +1,4 @@
-package main;
+package com.example;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -31,6 +31,6 @@ public class Booking {
     @Override
     public String toString() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-        return client + " " + ", Дата: " + date.format(formatter);
+        return client + ", Дата: " + date.format(formatter);
     }
 }

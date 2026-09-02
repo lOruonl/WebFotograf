@@ -1,4 +1,4 @@
-package main;
+package com.example;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -17,7 +17,7 @@ public class BookingApp {
 
             showMenu();
 
-            System.out.print("Выберите: ");
+            System.out.print("Выберите пункт: ");
 
             int choice = readInteger();
 
@@ -26,7 +26,8 @@ public class BookingApp {
                 case 2 -> showRecord();
                 case 3 -> removeRecord();
                 case 4 -> findRecord();
-                case 5 -> exit();
+                case 5 -> changeRecord();
+                case 6 -> exit();
                 default -> System.out.println("Такого пункта нет.");
             }
         }
@@ -38,7 +39,8 @@ public class BookingApp {
                 2. Показать записи.
                 3. Удаление записи.
                 4. Найти записи.
-                5. Выход.
+                5. Изменение записей.
+                6. Выход.
                 """);
     }
     public static void contextMenu(Booking booking) {
@@ -48,6 +50,7 @@ public class BookingApp {
                 1. Изменить запись.
                 2. Удалить запись.
                 """);
+        System.out.print("Выберите пункт: ");
         int choice = readInteger();
         switch (choice) {
             case 1 -> updateMenu(booking);
@@ -61,14 +64,16 @@ public class BookingApp {
     public static void updateMenu(Booking booking) {
         boolean flag = true;
         while (flag) {
+            System.out.println(booking.toString());
             System.out.println(""" 
-                    Выберите что хотите изменить
+                    Что хотите изменить
                     
                     1. Изменить Имя/Фамилию.
                     2. Изменить номер телефона.
                     3. Изменить дату.
-                    4. Выйти.
+                    4. Закончить изменения.
                     """);
+            System.out.print("Выберите пункт: ");
             int choice = readInteger();
             switch (choice) {
                 case 1 -> changeClientNameMenu(booking);
@@ -81,14 +86,17 @@ public class BookingApp {
     }
     public static void changeClientNameMenu(Booking booking) {
         boolean flag = true;
-        while (flag) { System.out.println(""" 
-                    Выберите что хотите изменить
+        while (flag) {
+            System.out.println(booking.getClient().getClientName());
+            System.out.println(""" 
+                    Что хотите изменить
                     
                     1. Изменить Имя.
                     2. Изменить Фамилию.
                     3. Изменить Имя и Фамилию.
                     4. Закончить изменения.
                     """);
+            System.out.print("Выберите пункт: ");
             int choice = readInteger();
             switch (choice) {
                 case 1 -> changeClientFirstName(booking);
@@ -99,7 +107,7 @@ public class BookingApp {
             }
         }
     }
-    // Добавление записи в список BookingService
+    // Добавление записи в список com.example.BookingService
     public static void addRecord() {
         System.out.print("Укажите Имя: ");
         String firstName = input.nextLine().trim();
@@ -124,7 +132,7 @@ public class BookingApp {
         }
         while (!isSuccess);
     }
-    // Показывает запись из списка в BookingService
+    // Показывает запись из списка в com.example.BookingService
     public static void showRecord(){
         List<Booking> bookings = bookingService.getBookings();
         int index = 1;
@@ -142,6 +150,7 @@ public class BookingApp {
     // Удаление записи
     public static void removeRecord() {
         if (bookingService.hasBookings()) {
+            showRecord();
            List<Booking> bookings = bookingService.getBookings();
             System.out.print("Укажите какую запись хотите удалить: ");
             int index = readIndex(bookings.size());
@@ -176,6 +185,20 @@ public class BookingApp {
                 else {
                 System.out.println("Никого не найдено");
                 }
+        }
+        else{
+            System.out.println("Записей нету.");
+        }
+    }
+    // Изменение записи из всего списка записей
+    public static void changeRecord() {
+        if (bookingService.hasBookings()) {
+            showRecord();
+            List<Booking> bookings = bookingService.getBookings();
+            System.out.print("Выберите запись: ");
+            int index = readIndex(bookings.size());
+            Booking booking = bookings.get(index - 1);
+            updateMenu(booking);
         }
         else{
             System.out.println("Записей нету.");
